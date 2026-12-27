@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from django.contrib import messages
 from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.models import User
+from django.views.decorators.http import require_POST
 
 from stocks.models import Portfolio
 
@@ -21,7 +21,7 @@ def login_user(request):
             return redirect("dashboard")
         else:
             messages.error(
-                request, ("there was an error loggin in. Try again."))
+                request, ("Check your username and password."))
             return redirect("login")
     else:
         return render(request, 'accounts/login.html', {})
@@ -52,8 +52,9 @@ def sign_up(request):
 
 
 @login_required
+@require_POST
 def delete_user(request):
-    user = User.objects.get(username=request.user)
+    user = request.user
     user.delete()
     messages.success(request, "Your account has been deleted.")
     return redirect("front_page")

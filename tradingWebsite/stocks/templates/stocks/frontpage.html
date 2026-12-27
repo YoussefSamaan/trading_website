@@ -1,22 +1,2 @@
-{% extends 'stocks/base/base.html' %}
-
-{% block content %}
-{% load static %}
-<div class="home-box">
-  <div></div>
-  <div>
-    <h1>Practice traiding stocks</h1>
-    <p class="p-home">This website lets you practice traiding.</p>
-    <p class="p-home">
-      You can try out your own traiding strategies without any risk.
-    </p>
-    <a class="btn btn-dark" href="{% url 'login' %}" role="button">Login</a>
-    <a class="btn btn-light" href="{% url 'sign_up' %}" role="button">Register</a>
-  </div>
-
-  <div class="home-img">
-    <img src="{% static 'stocks/img/Stonks.jpg' %}" alt="traiding image" />
-  </div>
-  <div></div>
-</div>
-{% endblock %}
+{% extends "stocks/shell.html" %}
+{% block content %}<article><h1>Practice trading</h1><p>Start with $100,000 in virtual cash. Buy and sell shares and track your portfolio without risking real money.</p><a class="cta" href="{% url 'sign_up' %}">Create account</a></article>{% endblock %}

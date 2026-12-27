@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper trading</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;width:min(1100px,92%);background:#f2f5f9;color:#132844;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}
+nav,header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{padding:22px 0;border-bottom:1px solid #d7dfec}
+main{margin:40px 0}
+h1,h2,p{margin:0 0 16px} h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.05em}
+h2{font-size:19px}small,p,label,th{color:#50617c}
+section,article{background:white;padding:24px;border-radius:18px;border:1px solid #dce4ef}
+article{max-width:520px;margin:5vh auto}
+.grid{display:grid;grid-template-columns:minmax(0, 1fr) 265px;gap:20px;margin-top:20px}
+strong{display:block;font-size:clamp(24px,3vw,36px);letter-spacing:-.04em}
+.hero{background:#102d49;color:white;justify-content:flex-start;gap:12%}
+.hero small{color:#adccdf}
+input,button,.cta{border-radius:9px;padding:10px 14px;font:inherit;border:1px solid #ced8e4;background:white;color:inherit}
+input{width:100%;margin:4px 0 12px}
+button,a{cursor:pointer} a{color:#006859}
+.cta{background:#007c69;color:white;text-decoration:none;border:none}
+table{width:100%;text-align:right;border-collapse:collapse;font-size:clamp(12px,2vw,16px)}
+td,th{white-space:nowrap;padding:14px 5px;border-bottom:1px solid #e6ebf2}td:first-child,th:first-child{text-align:left;font-weight:650}
+.notice{padding:14px;background:#daf3ed;border-radius:10px;color:#124e44}.error,.errorlist{background:#ffe9df;color:#913610}
+@media(max-width:760px){.grid{grid-template-columns:1fr}section{padding:14px}.hero{gap:16px}}
+</style>
+<nav><b>◈ &nbsp; Paper trading</b>
+{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}{{ user.username }} &nbsp; <button>Sign out</button></form>{% else %}<a href="{% url 'login' %}">Sign in</a>{% endif %}</nav>
+<main>
+{% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main></html>

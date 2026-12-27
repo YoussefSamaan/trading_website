@@ -1,131 +1,42 @@
-{% extends 'stocks/base/base.html' %}
-
+{% extends "stocks/shell.html" %}
 {% block content %}
-{% load mathfilters %}
-
-
-<div class="card center" style="width: 50rem">
-  <div class="card-body">
-    <h1>Hello {{request.user}}</h1>
-    <h2>Your portfolio is worth ${{ portfolio_worth|floatformat:2 }}</h2>
-    <h2>You have ${{ money_left|floatformat:2 }}</h2>
-
-    <div class="push-down-sm">
-      <a class="btn btn-dark" href="{% url 'logout' %}" role="button">log out</a>
-    </div>
-    <div class="push-down-sm">
-      <a class="btn btn-danger" href="{% url 'delete_user' %}" role="button">delete user</a>
-    </div>
-    <form action="{% url 'buy' %}" class="push-down-sm" method="POST">
-      {% csrf_token %}
-      <div class="mb-3">
-        <div class="input-group">
-          <button
-            onclick="DisableButton(0)"
-            class="btn btn-outline-success"
-            type="submit"
-            id="buy-button"
-          >
-            Buy
-          </button>
-          <input
-            required
-            type="text"
-            class="form-control"
-            placeholder="Name of the stock"
-            name="name"
-          />
-          <input
-            required
-            type="number"
-            min="1"
-            class="form-control"
-            placeholder="Number of shares"
-            name="shares"
-          />
-        </div>
-      </div>
-    </form>
-    <form action="{% url 'sell' %}" method="POST">
-      {% csrf_token %}
-      <div class="mb-3">
-        <div class="input-group">
-          <button
-            onclick="DisableButton(1)"
-            class="btn btn-outline-danger"
-            type="submit"
-            id="sell-button"
-          >
-            Sell
-          </button>
-          <input
-            required
-            type="text"
-            aria-label="First name"
-            class="form-control"
-            placeholder="Name of the stock"
-            name="name"
-          />
-          <input
-            required
-            type="number"
-            min="1"
-            aria-label="Last name"
-            class="form-control"
-            placeholder="Number of shares"
-            name="shares"
-          />
-        </div>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="card center push-down-sm" style="width: 80rem">
-  <div class="card-body">
-    <table class="table table-striped">
-      <tr class="table-dark">
-        <th>Stock Name</th>
-        <th>Number of stocks you have</th>
-        <th>Stock Price</th>
-        <th>Worth of your stocks</th>
-      </tr>
-
-      <!-- logic to display stocks. -->
-
-      {% for stock, price in stocks_and_prices %}
-
-      <tr class="table-dark">
-        <th>{{stock.name}}</th>
-        <th>{{stock.shares}}</th>
-        <th>{{price}}</th>
-        <th>{{stock.shares|mul:price|floatformat:2}}</th>
-      </tr>
-
-      {% endfor %}
-    </table>
-  </div>
-</div>
-
-<script>
-  function DisableButton(formNum) {
-    const elements = document.forms[formNum].elements;
-
-    var cansubmit= true;
-
-    for(var i = 0; i < elements.length; i++){
-        console.log(elements[i].value.length)
-        if(elements[i].value.length == 0 && elements[i].type != "submit"){
-            cansubmit = false;
-        }
-    }
- 
-    if(cansubmit){
-      document.forms[formNum].submit()
-      document.getElementById("buy-button").disabled = true;
-      document.getElementById("sell-button").disabled = true;
-    }
-  }
-</script>
-
+<header><h1>Portfolio</h1><p>{% if sample %}Simulated market{% else %}Finnhub quotes{% endif %} · Simulated orders</p></header>
+<section class="row hero">
+<div><small>Total value</small><strong>{% if worth != None %}${{ worth|floatformat:"2g" }}{% else %}Quote missing{% endif %}</strong></div>
+<div><small>Available cash</small><strong>${{ cash|floatformat:"2g" }}</strong></div>
+<div><small>Change over chart</small><strong>{% if change != None %}${{ change|floatformat:"2g" }}{% else %}—{% endif %}</strong></div>
+</section>
+<section style="margin-top:20px">
+<header><h2>Portfolio history</h2>
+{% if sample %}<form method="post" action="{% url 'advance' %}">{% csrf_token %}<button>Next day →</button></form>{% endif %}</header>
+{% if points|length > 1 %}
+<svg viewBox="0 0 1000 160" width="100%" aria-label="Total portfolio value over time" role="img">
+<path d="M4 20H996 M4 80H996 M4 140H996" stroke="#e0e7ef"/>
+<polyline points="{% for x,y,label,total in points %}{{ x }},{{ y }} {% endfor %}" stroke="#007c69" stroke-width="3" fill="none"/>
+{% for x,y,label,total in points %}<circle cx="{{ x }}" cy="{{ y }}" r="4" fill="#007c69"><title>{{ label }} · ${{ total|floatformat:"2g" }}</title></circle>{% endfor %}
+</svg>
+<div class="row"><small>{{ points.0.2 }} · ${{ points.0.3|floatformat:"2g" }}</small><small>{{ last.2 }} · ${{ last.3|floatformat:"2g" }}</small></div>
+{% else %}<small>{% if sample %}Buy a stock and advance a day to see the value change.{% else %}Your chart begins after two days of recorded values.{% endif %}</small>{% endif %}
+</section>
+<div class="grid">
+<section style="overflow:auto"><h2>Holdings</h2>
+<table><thead><tr><th>Ticker</th><th>Shares</th><th>Avg. buy</th><th>Price</th><th>Cost</th><th>Value</th><th>Gain / loss</th></tr></thead>
+<tbody>{% for stock, price, value, cost, gain in rows %}
+<tr><td>{{ stock.name }}</td><td>{{ stock.shares }}</td>
+<td>{% if cost != None %}${{ stock.average_cost|floatformat:2 }}{% else %}—{% endif %}</td>
+<td>{% if price %}${{ price|floatformat:2 }}{% else %}—{% endif %}</td>
+<td>{% if cost != None %}${{ cost|floatformat:"2g" }}{% else %}—{% endif %}</td>
+<td>{% if value != None %}${{ value|floatformat:"2g" }}{% else %}—{% endif %}</td>
+<td style="color:{% if gain < 0 %}#b84021{% else %}#007c69{% endif %}">{% if gain != None %}${{ gain|floatformat:"2g" }}{% else %}—{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7">Buy a share to open your first position.</td></tr>{% endfor %}</tbody></table></section>
+<section><h2>Trade shares</h2>
+<form method="post" action="{% url 'buy' %}">{% csrf_token %}
+<label>Ticker<input name="name" placeholder="AAPL" required list="quotes" maxlength="15"></label>
+<datalist id="quotes">{% for name in sample %}<option value="{{ name }}">{% endfor %}</datalist>
+<label>Shares<input name="shares" type="number" min="1" step="1" required value="1"></label>
+<button class="cta">Buy</button> <button formaction="{% url 'sell' %}">Sell</button>
+</form></section></div>
+{% if sample %}<h2 style="margin-top:24px">Sample market</h2><div class="row">{% for name,price in sample.items %}<button onclick="document.querySelector('[name=name]').value='{{ name }}'">{{ name }} &nbsp; ${{ price|floatformat:2 }}</button>{% endfor %}</div>{% endif %}
+<details style="margin-top:40px"><summary>Account settings</summary>
+<form method="post" action="{% url 'delete_user' %}" onsubmit="return confirm('Delete this account and all its positions?')">{% csrf_token %}<button>Delete account</button></form></details>
 {% endblock %}
